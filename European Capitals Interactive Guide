@@ -1,0 +1,124 @@
+import 'package:flutter/material.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
+
+void main() => runApp(EuropeanCapitalsGuide());
+
+class EuropeanCapitalsGuide extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'European Capitals Interactive Guide',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: CapitalsMapScreen(),
+    );
+  }
+}
+
+class CapitalsMapScreen extends StatefulWidget {
+  @override
+  _CapitalsMapScreenState createState() => _CapitalsMapScreenState();
+}
+
+class _CapitalsMapScreenState extends State<CapitalsMapScreen> {
+  late GoogleMapController mapController;
+
+  final List<Map<String, dynamic>> sites = [
+    {
+      'name': 'Big Ben',
+      'location': LatLng(51.5007, -0.1246),
+      'description': 'Famous clock tower in London.',
+    },
+    {
+      'name': 'Eiffel Tower',
+      'location': LatLng(48.8584, 2.2945),
+      'description': 'Iconic Paris landmark.',
+    },
+    {
+      'name': 'Brandenburg Gate',
+      'location': LatLng(52.5163, 13.3777),
+      'description': ' historic monument in Berlin.',
+    },
+    {
+      'name': 'Colosseum',
+      'location': LatLng(41.8902, 12.4922),
+      'description': 'Ancient Roman amphitheater in Rome.',
+    },
+    {
+      'name': 'Plaza Mayor',
+      'location': LatLng(40.4183, -3.7037),
+      'description': 'Main square in Madrid.',
+    },
+    {
+      'name': 'Schönbrunn Palace',
+      'location': LatLng(48.1842, 16.3122),
+      'description': 'Historic palace and gardens in Vienna.',
+    },
+  ];
+
+  Set<Marker> _markers = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _createMarkers();
+  }
+
+  void _createMarkers() {
+    for (var site in sites) {
+      _markers.add(
+        Marker(
+          markerId: MarkerId(site['name']),
+          position: site['location'],
+          infoWindow: InfoWindow(
+            title: site['name'],
+            snippet: site['description'],
+          ),
+          onTap: () {
+            _showSiteDetails(site);
+          },
+        ),
+      );
+    }
+  }
+
+  void _showSiteDetails(Map<String, dynamic> site) {
+    showModalBottomSheet(
+      context: context,
+      builder: (_) => Container(
+        padding: EdgeInsets.all(16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              site['name'],
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            ),
+            SizedBox(height: 10),
+            Text(site['description']),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('European Capitals Interactive Guide'),
+      ),
+      body: GoogleMap(
+        onMapCreated: (controller) {
+          mapController = controller;
+        },
+        initialCameraPosition: CameraPosition(
+          target: LatLng(50.0, 10.0), 
+          zoom: 4,
+        ),
+        markers: _markers,
+      ),
+    );
+  }
+}
